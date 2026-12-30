@@ -5,6 +5,7 @@ import importlib
 from .base import ASRModel, ModelSpec
 
 BACKENDS = {
+    "lansy_asr": "sttarena.models.extra_backends:LansyASR",
     "whisper_hf": "sttarena.models.hf_backends:WhisperHF",
     "qwen3_asr_hf": "sttarena.models.hf_backends:Qwen3ASRHF",
     "cohere_asr": "sttarena.models.hf_backends:CohereASR",
@@ -58,6 +59,14 @@ MODELS: dict[str, ModelSpec] = {m.key: m for m in [
        in_domain=("cv18_ar", "masc_clean", "masc_noisy", "mgb2", "sada", "mgb3_egy", "fleurs_ar", "tedxtn_cs"),
        notes="Arabic-STT run5base: run 5's data and targets trained from the base model (40,000 steps); "
              "same in-domain train rows as run 5, including MGB-3 train and the 20 leaked FLEURS ar_eg test sentences"),
+    # --- Lansy-ASR ------------------------------------------------------------------------------
+    _M("lansy-asr-arabic-v1", "lansy_asr", "collabo-tech/Lansy-ASR-Arabic-v1", 0.76, "Lansy-ASR Research License 1.0",
+       env="lansy", batch_size=8, finetune_of="ai-sage/GigaAM-Multilingual-v2",
+       kwargs={"blank_penalty": 0.5}, in_domain=("fleurs_ar",),
+       notes="Zapformer encoder + RNN-T, released decoding: greedy, blank penalty 0.5, fp32, no language model; "
+             "weights on the Hub behind an automatic click-through licence (no manual approval). Trained on the "
+             "FLEURS ar_eg train and dev splits; 57 svq_ar and 81 svq_ar_noisy rows are in the SVQ subset used to "
+             "pick the checkpoint (not trained on)"),
     _M("arabic-stt-qwen3-asr-1.7b-run6b-soup70", "qwen3_asr_hf", "Arabic-STT/qwen3-asr-1.7b-ar-run6b-soup70", 2.04,
        "private weights", kind="private", languages=("ar",), batch_size=32, finetune_of="Qwen/Qwen3-ASR-1.7B",
        in_domain=("cv18_ar", "masc_clean", "masc_noisy", "mgb2", "sada", "mgb3_egy", "fleurs_ar", "tedxtn_cs"),

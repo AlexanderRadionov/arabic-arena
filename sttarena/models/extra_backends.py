@@ -125,3 +125,20 @@ class FunASRMLT(ASRModel):
                                        **self.kwargs)
             out.append(res[0][0]["text"])
         return out
+
+
+class LansyASR(ASRModel):
+    """Lansy-ASR-Arabic (`pip install lansy-asr`): one model for Arabic and English, so `language` is not used.
+    Released decoding: greedy RNN-T, blank penalty from the spec (0.5, as in the checkpoint's config.json), at most
+    3 symbols per frame, fp32, no language model. Clips up to 45 s are decoded whole (arena clips are 1-30 s)."""
+
+    def __init__(self, spec: ModelSpec, device: str = "cuda"):
+        super().__init__(spec, device)
+        from lansy_asr import LansyASR as _Model
+
+        self.model = _Model.from_pretrained(spec.kwargs.get("path") or spec.hf_id, device=device)
+        self.blank_penalty = spec.kwargs.get("blank_penalty", 0.5)
+
+    def transcribe(self, audios, language):
+        return self.model.transcribe(list(audios), batch_size=len(audios), blank_penalty=self.blank_penalty,
+                                     sample_rate=SR, precision="fp32", beam_size=1)

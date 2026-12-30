@@ -6,6 +6,7 @@
 #   .venvs/omniasr   Meta omnilingual-asr (fairseq2)
 #   .venvs/jais      IFM Jais-ASR (custom code pinned to transformers 5.16.1)
 #   .venvs/funasr    funasr + the Fun-ASR model code (Fun-ASR-MLT-Nano)
+#   .venvs/lansy     lansy-asr package (Lansy-ASR-Arabic; gated weights: accept the licence, then `hf auth login`)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 TORCH_INDEX=https://download.pytorch.org/whl/cu128
@@ -24,6 +25,7 @@ case "${1:-all}" in
   nemo|all)    mk nemo "nemo_toolkit[asr] @ git+https://github.com/NVIDIA/NeMo.git" ;;&
   omniasr|all) mk omniasr "omnilingual-asr>=0.2.0" ;;&
   jais|all)    mk jais "transformers==5.16.1" accelerate ;;&
+  lansy|all)   mk lansy "lansy-asr>=0.1.0" ;;&
   funasr|all)  mk funasr "funasr>=1.4.1"
                git clone --depth 1 https://github.com/FunAudioLLM/Fun-ASR.git .venvs/funasr/src/Fun-ASR ;;
 esac
